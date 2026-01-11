@@ -14,6 +14,7 @@ import (
 
 type Config struct {
 	databases []string
+	buckets   []string
 	format    string
 	output    string
 }
@@ -28,6 +29,12 @@ func (c *Config) Command() *cli.Command {
 	databaseArgument := &cli.StringArgs{
 		Name:        "database",
 		Destination: &c.databases,
+		Min:         1,
+		Max:         1,
+	}
+	bucketArgument := &cli.StringArgs{
+		Name:        "bucket",
+		Destination: &c.buckets,
 		Min:         1,
 		Max:         1,
 	}
@@ -48,6 +55,14 @@ func (c *Config) Command() *cli.Command {
 		},
 		Commands: []*cli.Command{
 			{
+				Name: "delete-bucket",
+				Arguments: []cli.Argument{
+					databaseArgument,
+					bucketArgument,
+				},
+				Action: c.makeActionWithDB(c.DeleteBucket),
+			},
+			{
 				Name: "dump",
 				Arguments: []cli.Argument{
 					databaseArgument,
@@ -63,6 +78,17 @@ func (c *Config) Command() *cli.Command {
 			},
 		},
 	}
+}
+
+func (c *Config) DeleteBucket(ctx context.Context, cmd *cli.Command, db *bbolt.DB) error {
+	return db.Update(func(tx *bbolt.Tx) error {
+		for _, bucket := range c.buckets {
+			if err := tx.DeleteBucket([]byte(bucket)); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
 }
 
 func (c *Config) Dump(ctx context.Context, cmd *cli.Command, db *bbolt.DB) error {
