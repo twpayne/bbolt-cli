@@ -1,8 +1,8 @@
-module github.com/twpayne/bboltdb-cli
+module github.com/twpayne/bbolt-cli
 
 go 1.25.5
 
-tool github.com/twpayne/bboltdb-cli
+tool github.com/twpayne/bbolt-cli
 
 require (
 	github.com/goccy/go-yaml v1.19.1
