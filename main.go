@@ -70,6 +70,14 @@ func (c *Config) Command() *cli.Command {
 				Action: c.makeActionWithDB(c.Dump),
 			},
 			{
+				Name: "dump-bucket",
+				Arguments: []cli.Argument{
+					databaseArgument,
+					bucketArgument,
+				},
+				Action: c.makeActionWithDB(c.DumpBucket),
+			},
+			{
 				Name: "list-buckets",
 				Arguments: []cli.Argument{
 					databaseArgument,
@@ -94,6 +102,16 @@ func (c *Config) DeleteBucket(ctx context.Context, cmd *cli.Command, db *bbolt.D
 func (c *Config) Dump(ctx context.Context, cmd *cli.Command, db *bbolt.DB) error {
 	result, err := dbToMap(db)
 	if err != nil {
+		return err
+	}
+	return c.formatOutput(result)
+}
+
+func (c *Config) DumpBucket(ctx context.Context, cmd *cli.Command, db *bbolt.DB) error {
+	result := make(map[string]string)
+	if err := db.View(func(tx *bbolt.Tx) error {
+		return bucketToMap(result, tx.Bucket([]byte(c.buckets[0])))
+	}); err != nil {
 		return err
 	}
 	return c.formatOutput(result)
